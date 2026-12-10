@@ -61,6 +61,44 @@ class PiloteTwilio implements PiloteMessages {
   }
 }
 
+/**
+ * Pilote Nimba SMS (opérateur guinéen) : SMS_DRIVER=nimba, avec NIMBA_SERVICE_ID, NIMBA_SECRET_TOKEN
+ * et NIMBA_SENDER (nom d'expéditeur validé dans « Campagnes → Expéditeurs »). SMS uniquement :
+ * les messages WhatsApp sont ignorés.
+ */
+class PiloteNimba implements PiloteMessages {
+  private readonly log = new Logger('SMS');
+  private readonly auth: string;
+  constructor(
+    serviceId: string,
+    jeton: string,
+    private readonly expediteur: string,
+  ) {
+    this.auth = Buffer.from(`${serviceId}:${jeton}`).toString('base64');
+  }
+
+  async envoyer({ canal, numero, texte }: MessageSortant) {
+    if (canal !== 'sms') return;
+    const res = await fetch('https://api.nimbasms.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${this.auth}`,
+        'Content-Type': 'application/json',
+      },
+      // Numéro international sans « + » : 224XXXXXXXXX
+      body: JSON.stringify({
+        sender_name: this.expediteur,
+        to: [numero.replace(/\D/g, '')],
+        message: texte,
+      }),
+    });
+    if (!res.ok)
+      this.log.error(
+        `Envoi SMS vers ${numero} refusé par Nimba (${res.status}) : ${await res.text()}`,
+      );
+  }
+}
+
 @Injectable()
 export class SmsService {
   private readonly pilote: PiloteMessages;
@@ -69,6 +107,11 @@ export class SmsService {
 
   constructor(config: ConfigService) {
     const nom = config.get<string>('smsDriver');
+    const n = config.get<Record<string, string>>('nimba') ?? {};
+    if (nom === 'nimba' && n.serviceId && n.jeton && n.expediteur) {
+      this.pilote = new PiloteNimba(n.serviceId, n.jeton, n.expediteur);
+      return;
+    }
     const t = config.get<Record<string, string>>('twilio') ?? {};
     if (nom === 'twilio' && t.sid && t.jeton && t.expediteur) {
       this.pilote = new PiloteTwilio(
@@ -85,7 +128,7 @@ export class SmsService {
       );
     if (process.env.NODE_ENV === 'production')
       new Logger('SMS').error(
-        'Aucun SMS ne sera envoyé : configurez SMS_DRIVER=twilio et les variables TWILIO_*. ' +
+        'Aucun SMS ne sera envoyé : configurez SMS_DRIVER=nimba et les variables NIMBA_* (ou twilio). ' +
           'Sans cela, personne ne peut recevoir son code de connexion.',
       );
     this.pilote = new PiloteConsole();

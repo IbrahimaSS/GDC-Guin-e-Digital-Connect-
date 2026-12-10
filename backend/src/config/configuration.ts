@@ -23,6 +23,11 @@ export const configuration = () => ({
     maxEssais: Number(process.env.OTP_MAX_ESSAIS ?? 5),
   },
   smsDriver: process.env.SMS_DRIVER ?? 'console',
+  nimba: {
+    serviceId: process.env.NIMBA_SERVICE_ID ?? '',
+    jeton: process.env.NIMBA_SECRET_TOKEN ?? '',
+    expediteur: process.env.NIMBA_SENDER ?? '',
+  },
   twilio: {
     sid: process.env.TWILIO_ACCOUNT_SID ?? '',
     jeton: process.env.TWILIO_AUTH_TOKEN ?? '',
