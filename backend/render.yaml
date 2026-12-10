@@ -36,15 +36,15 @@ services:
         value: Ibrahima Sory
       - key: ADMIN_NOM
         value: Soumah
-      # Codes de connexion envoyés par SMS (Twilio : https://console.twilio.com)
+      # Codes de connexion envoyés par SMS (Nimba SMS : https://www.nimbasms.com → Développeurs → Clés API)
       - key: SMS_DRIVER
-        value: twilio
-      - key: TWILIO_ACCOUNT_SID
+        value: nimba
+      - key: NIMBA_SERVICE_ID
         sync: false
-      - key: TWILIO_AUTH_TOKEN
+      - key: NIMBA_SECRET_TOKEN
         sync: false
-      # Numéro Twilio (+1…) ou nom d'expéditeur alphanumérique (ex. GDC) si autorisé pour la Guinée
-      - key: TWILIO_FROM
+      # Nom d'expéditeur validé dans Campagnes → Expéditeurs
+      - key: NIMBA_SENDER
         sync: false
 
 databases:
