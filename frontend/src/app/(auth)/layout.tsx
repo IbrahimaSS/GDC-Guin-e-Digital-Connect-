@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BandeauMaintenance from "@/components/layout/BandeauMaintenance";
 import AuthVisual from "@/components/layout/AuthVisual";
+import SupportTawk from "@/components/layout/SupportTawk";
 import PageTransition from "@/components/motion/PageTransition";
 import { Logo } from "@/components/ui";
 
@@ -23,6 +24,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <p className="text-center text-xs text-slate-400">© 2026 GDC – Guinée Digital Connect · Données protégées</p>
       </div>
       <AuthVisual />
+      <SupportTawk />
     </div>
   );
 }
